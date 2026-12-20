@@ -159,7 +159,7 @@ export function startShowroom() {
     let w = x.measureText(cfg.name).width;
     if (w > 1940) { px = Math.floor((px * 1940) / w); x.font = `500 ${px}px ${face}`; track(-px * 0.0375); w = x.measureText(cfg.name).width; }
     const left = (2048 - w) / 2;
-    x.fillStyle = "#111"; x.textBaseline = "alphabetic"; x.fillText(cfg.name, left, 440);
+    x.fillStyle = "#f2f2f4"; x.textBaseline = "alphabetic"; x.fillText(cfg.name, left, 440);
     track(0);
     x.font = `400 46px ${face}`; x.globalAlpha = 0.62; x.fillText(`${BRAND.marque} — ${cfg.year}`, left + px * 0.03, 440 - px * 0.86);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;

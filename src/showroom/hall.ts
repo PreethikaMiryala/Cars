@@ -17,7 +17,7 @@ export const HALL = {
 };
 export const PERIOD = (Math.PI * 2) / HALL.arches;
 export const WASH = new THREE.Color(1.0, 0.42, 0.3); // coral light washing the outer wall
-export const BG_DARK = new THREE.Color(0x0d0d0f), BG_LIGHT = new THREE.Color(0xe9e9eb);
+export const BG_DARK = new THREE.Color(0x0d0d0f), BG_LIGHT = new THREE.Color(0x17171b);
 export const BG = BG_DARK.clone(); // fades between the two with the light level
 
 type Shader = THREE.WebGLProgramParametersWithUniforms;
@@ -76,7 +76,7 @@ function buildLamp(emitColor: THREE.Color) {
   const g = new THREE.Group();
   const ri = HALL.lampR - HALL.lampW / 2, ro = HALL.lampR + HALL.lampW / 2, h = 0.16;
   const shape = [new THREE.Vector2(ri, 0), new THREE.Vector2(ro, 0), new THREE.Vector2(ro, h), new THREE.Vector2(ri, h), new THREE.Vector2(ri, 0)];
-  const housing = new THREE.Mesh(new THREE.LatheGeometry(shape, 128), new THREE.MeshStandardMaterial({ color: 0xf6f6f7, roughness: 0.4, metalness: 0.1, envMapIntensity: 0.5 }));
+  const housing = new THREE.Mesh(new THREE.LatheGeometry(shape, 128), new THREE.MeshStandardMaterial({ color: 0x3a3a40, roughness: 0.4, metalness: 0.1, envMapIntensity: 0.5 }));
   const emitMat = new THREE.MeshBasicMaterial({ color: emitColor, fog: false, side: THREE.DoubleSide });
   const emit = new THREE.Mesh(new THREE.RingGeometry(ri + 0.025, ro - 0.025, 128, 1), emitMat);
   emit.rotation.x = Math.PI / 2; emit.position.y = -0.002;
@@ -160,7 +160,7 @@ const floorShader = {
       float c=cos(uTurn),s=sin(uTurn); vec2 q=vec2(p.x*c-p.y*s,p.x*s+p.y*c);
       float pool=1./pow(1.+(r*r)/(uLampR*uLampR*1.5),1.7);
       float sh=smoothstep(-.45,.8,sdRB(q,uCar,.55)); sh=mix(1.,mix(.4,1.,sh),uShadow);
-      vec3 alb=mix(vec3(.86,.86,.875)*(.95+.1*n)*(1.-.08*pud),vec3(.97,.97,.98),plat);
+      vec3 alb=mix(vec3(.2,.2,.215)*(.95+.1*n)*(1.-.08*pud),vec3(.27,.27,.29),plat);
       float gd=length((fract(p/.6+.5)-.5)*.6); float aa=fwidth(gd)*1.2;
       alb*=1.-.3*smoothstep(.03+aa,.02-aa,gd)*(1.-plat)/(1.+aa*30.);     // the floor is a grid of dots
       vec3 col=alb*mix(.7,1.,pool)*sh*uLamp;
@@ -175,7 +175,7 @@ const floorShader = {
       float band=smoothstep(.0,.01,r-inner)*smoothstep(.0,.01,(uPlat-.13)-r);
       float tk=length(vec2(abs(fract(ang*72.+.5)-.5)*(6.2831853*r/72.),r-(uPlat-.165-.035*isMajor)));
       float dr=mix(.016,.034,isMajor);
-      col=mix(col,mix(vec3(.07),vec3(.95,.33,.18),isMajor),smoothstep(dr+.004,dr-.004,tk)*step(.5,band+.5*isMajor)*mix(.3,1.,uLamp));
+      col=mix(col,mix(vec3(.84),vec3(.95,.33,.18),isMajor),smoothstep(dr+.004,dr-.004,tk)*step(.5,band+.5*isMajor)*mix(.3,1.,uLamp));
       float fd=length(cameraPosition-vW); col=mix(col,uFog,1.-exp(-uFogD*uFogD*fd*fd));
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
@@ -193,16 +193,16 @@ export function buildHall(scene: THREE.Scene) {
   const flutedTex = flutedCanvas();
   const shellTex = flutedTex.clone(); shellTex.repeat.set(36, 2.2); shellTex.needsUpdate = true;
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf2f2f4, roughness: 0.92, metalness: 0, map: flutedTex, bumpMap: flutedTex, bumpScale: 0.5, envMapIntensity: 0.9 });
-  const soffitMat = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.9, bumpMap: noiseTex, bumpScale: 0.15, envMapIntensity: 0.9 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x34343a, roughness: 0.92, metalness: 0, map: flutedTex, bumpMap: flutedTex, bumpScale: 0.5, envMapIntensity: 0.9 });
+  const soffitMat = new THREE.MeshStandardMaterial({ color: 0x3c3c42, roughness: 0.9, bumpMap: noiseTex, bumpScale: 0.15, envMapIntensity: 0.9 });
   const hall = new THREE.Group(); scene.add(hall);
   hall.add(new THREE.Mesh(arcadeGeo.wall, wallMat), new THREE.Mesh(arcadeGeo.soffit, soffitMat));
 
   // outer wall + ceiling
-  const shellMat = new THREE.MeshStandardMaterial({ color: 0xe6e6e9, roughness: 0.95, side: THREE.BackSide, map: shellTex, bumpMap: shellTex, bumpScale: 0.4, envMapIntensity: 0.5 });
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0x2c2c31, roughness: 0.95, side: THREE.BackSide, map: shellTex, bumpMap: shellTex, bumpScale: 0.4, envMapIntensity: 0.5 });
   const outer = new THREE.Mesh(new THREE.CylinderGeometry(HALL.rWall, HALL.rWall, HALL.height, 96, 1, true), shellMat);
   outer.position.y = HALL.height / 2; hall.add(outer);
-  const ceiling = new THREE.Mesh(new THREE.CircleGeometry(HALL.rWall, 96), new THREE.MeshStandardMaterial({ color: 0xf4f4f5, roughness: 1, envMapIntensity: 0 }));
+  const ceiling = new THREE.Mesh(new THREE.CircleGeometry(HALL.rWall, 96), new THREE.MeshStandardMaterial({ color: 0x222227, roughness: 1, envMapIntensity: 0 }));
   ceiling.rotation.x = Math.PI / 2; ceiling.position.y = HALL.height; hall.add(ceiling);
 
   const lamp = buildLamp(new THREE.Color(1.3, 0.4, 0.2)); hall.add(lamp.group);
@@ -221,7 +221,7 @@ export function buildHall(scene: THREE.Scene) {
   const n = 420, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 5.2; pos.set([Math.sin(a) * r, 0.15 + Math.random() * 3.2, Math.cos(a) * r], i * 3); }
   const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const dustMat = new THREE.PointsMaterial({ color: 0x111111, size: 0.024, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const dustMat = new THREE.PointsMaterial({ color: 0xdcdce2, size: 0.024, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, fog: false });
   const dust = new THREE.Points(dustGeo, dustMat); dust.renderOrder = 4; hall.add(dust);
 
   lampLit(ceiling.material as THREE.MeshStandardMaterial, 0, false); lampLit(wallMat, 0.16, false); lampLit(soffitMat, 0.1, false); lampLit(shellMat, 0.8, true);
@@ -236,13 +236,13 @@ export function buildHall(scene: THREE.Scene) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const env = new THREE.Scene();
     if (hdr) { hdr.mapping = THREE.EquirectangularReflectionMapping; env.background = hdr; env.backgroundIntensity = 0.1; env.backgroundBlurriness = 0.12; env.backgroundRotation.y = 0.6; }
-    else env.background = new THREE.Color(0xd4d4d8);
-    const dark = new THREE.MeshBasicMaterial({ color: 0xdcdce0 });
-    env.add(new THREE.Mesh(arcadeGeo.wall, new THREE.MeshBasicMaterial({ color: 0xcfcfd4 })), new THREE.Mesh(arcadeGeo.soffit, new THREE.MeshBasicMaterial({ color: 0xe6e6ea })));
+    else env.background = new THREE.Color(0x2a2a2f);
+    const dark = new THREE.MeshBasicMaterial({ color: 0x5a5a62 });
+    env.add(new THREE.Mesh(arcadeGeo.wall, new THREE.MeshBasicMaterial({ color: 0x4a4a50 })), new THREE.Mesh(arcadeGeo.soffit, new THREE.MeshBasicMaterial({ color: 0x5a5a60 })));
     // the coral wall, so the paint picks up a coral edge along its lower body
     {
       const wc = document.createElement("canvas"); wc.width = 4; wc.height = 128; const wx = wc.getContext("2d")!; const wg = wx.createLinearGradient(0, 128, 0, 0);
-      wg.addColorStop(0, "#f2542d"); wg.addColorStop(0.25, "#e6c8c0"); wg.addColorStop(0.6, "#e3e3e6"); wg.addColorStop(1, "#d6d6da"); wx.fillStyle = wg; wx.fillRect(0, 0, 4, 128);
+      wg.addColorStop(0, "#f2542d"); wg.addColorStop(0.25, "#7a4a40"); wg.addColorStop(0.6, "#3c3c42"); wg.addColorStop(1, "#2c2c31"); wx.fillStyle = wg; wx.fillRect(0, 0, 4, 128);
       const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace;
       const w = new THREE.Mesh(new THREE.CylinderGeometry(HALL.rWall, HALL.rWall, HALL.height, 48, 1, true), new THREE.MeshBasicMaterial({ map: wt, side: THREE.BackSide, color: new THREE.Color(0.8, 0.8, 0.8) }));
       w.position.y = HALL.height / 2; env.add(w);
@@ -250,7 +250,7 @@ export function buildHall(scene: THREE.Scene) {
     env.add(buildLamp(new THREE.Color(4.4, 1.5, 0.8)).group);
     // floor: pale grey with a soft pool of light under the lamp
     const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!;
-    const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "#f4f4f5"); gr.addColorStop(0.3, "#e3e3e6"); gr.addColorStop(0.7, "#d0d0d4"); gr.addColorStop(1, "#c4c4c8");
+    const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "#3a3a40"); gr.addColorStop(0.3, "#2c2c32"); gr.addColorStop(0.7, "#202025"); gr.addColorStop(1, "#18181c");
     x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
     const fl = new THREE.Mesh(new THREE.CircleGeometry(HALL.rWall, 64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) })); fl.rotation.x = -Math.PI / 2; env.add(fl);
     const cap = new THREE.Mesh(new THREE.RingGeometry(HALL.rIn, 30, 64), dark); cap.rotation.x = Math.PI / 2; cap.position.y = HALL.height; env.add(cap);
