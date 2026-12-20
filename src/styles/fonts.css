@@ -1,0 +1,8 @@
+/* Host Grotesk (variable, Latin), SIL Open Font License: self-hosted, licence in public/fonts */
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("/fonts/HostGrotesk-Variable.woff2") format("woff2");
+}
